@@ -194,6 +194,7 @@ int main(int argc, char* argv[])
     }
     std::vector<std::vector<int>>().swap(jnFaces);
 //
+    now(0,0,&glb);
     initialConditions(caseName,nCells,e,&glb,BC,myRank);
     matrix H;
 // start time marching simulation       
@@ -304,7 +305,7 @@ int main(int argc, char* argv[])
             }
             forces.zero();
         }
-        if (i % glb.ctr[5]==0) {makeVtu(caseName,&cc,e,nCells,i,&glb,myRank,NRank);}
+        if (glb.ctr[5]>0) {if(i % glb.ctr[5]==0) {makeVtu(caseName,&cc,e,nCells,i,&glb,myRank,NRank);}}
 
     }
     delete[] e; e=nullptr; delete[] xN; xN=nullptr;

@@ -743,7 +743,7 @@ void physicalElement::boundaryFluxes(matrix* dx, matrix* dy, matrix* dz, int iS,
                 qExt.set(0,2,(*BC).getQ(7)*qExt.get(0)); // y momentum external value (equal to farfield value)
                 qExt.set(0,3,(*BC).getQ(8)*qExt.get(0)); // z momentum external value (equal to farfield value)
                 qExt.set(0,4,energy(qExt.get(0),qExt.get(1),qExt.get(2),qExt.get(3),(*BC).getQ(5),glb)); // external energy  (equal to farfield value)
-                if ((*glb).sch[4]>0) {relativeQ(&qExt,getX((*cE).getRqS(iS,i)),glb);}
+                if ((*glb).sch[4]>0) {relativeQ(0,&qExt,getX((*cE).getRqS(iS,i)),glb);}
                 //
                 flxS[iS].set(i,0,HLLC(iS,qInt,qExt));
             }
@@ -762,7 +762,7 @@ void physicalElement::boundaryFluxes(matrix* dx, matrix* dy, matrix* dz, int iS,
                 qExt.set(0,2,0.); // y momentum external value (equal to farfield value)
                 qExt.set(0,3,0.); // z momentum external value (equal to farfield value)
                 qExt.set(0,4,energy(qExt.get(0),qExt.get(1),qExt.get(2),qExt.get(3),(*BC).getQ(5),glb)); // external energy  (equal to farfield value)
-                if ((*glb).sch[4]>0) {relativeQ(&qExt,getX((*cE).getRqS(iS,i)),glb);}
+                if ((*glb).sch[4]>0) {relativeQ(0,&qExt,getX((*cE).getRqS(iS,i)),glb);}
                 //
                 flxS[iS].set(i,0,HLLC(iS,qInt,qExt));
             }

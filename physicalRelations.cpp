@@ -8,8 +8,10 @@ double energy(double rho, double rhoU, double rhoV, double rhoW, double p, globa
 void now(int i, int m, global* g)
 {
     double time, amp, angFr, phi;
-    switch(m)
+    switch(m) //switch on RK substep (the coefficent for the RK time have been derived as in Liu and Song 2025, eq. 2.2 and subsequent line)
     {
+        case(0):
+            time=(*g).snc[0]*i;
         case(1):
             time=(*g).snc[0]*(i+0.39175222657189);
         break;
@@ -36,9 +38,9 @@ void now(int i, int m, global* g)
     }
     (*g).snc[1]=time;
 }
-void relativeQ(matrix* q, vector3D x, global* g) // corrects the momentum setting relative velocities
+void relativeQ(int i, matrix* q, vector3D x, global* g) // corrects the momentum setting relative velocities
 {
-    double r, rho=(*q).get(0);
+    double r, rho=(*q).get(i,0);
     vector3D v(0.,0.,0.), omega(0.,0.,0.);
     if ((*g).ctr[8]>0)
     {
@@ -49,9 +51,9 @@ void relativeQ(matrix* q, vector3D x, global* g) // corrects the momentum settin
     {
         v[(*g).ctr[9]-1]-=(*g).snc[6]*cos((*g).snc[2]);
     }
-    (*q).add(1,v[0]*rho);
-    (*q).add(2,v[1]*rho);
-    (*q).add(3,v[2]*rho);
+    (*q).add(i,1,v[0]*rho);
+    (*q).add(i,2,v[1]*rho);
+    (*q).add(i,3,v[2]*rho);
 }
 void absoluteQ(matrix* q, vector3D x, global* g) // corrects the momentum setting "absolute" velocities
 {
