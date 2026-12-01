@@ -114,8 +114,6 @@ void srcFunc(std::string caseName, matrix* B, matrix* q, global* g)
 matrix varHist(std::string caseName, computationalElement* cE, double d, double dF, matrix *q, matrix* qA, matrix* q_x, matrix* q_y, matrix* q_z,
                global* g)
 {
-    double rho, u, v, w, T, mu, mut=0., s;
-    symTensor Sr, tau;
     int Np=(*q).nR();
     matrix var;
     if (caseName=="taylorgreen")
@@ -123,9 +121,10 @@ matrix varHist(std::string caseName, computationalElement* cE, double d, double 
        var.dim(Np,2);
        for (int i=0; i<Np; i++)
         {
-            rho=(*q).get(i,0); u=(*qA).get(i,0); v=(*qA).get(i,1); w=(*qA).get(i,2), T=(*qA).get(i,3);
+            double mu, mut=0.;
+            symTensor Sr, tau;
             Sr=strainRate((*q_x).row(i),(*q_y).row(i),(*q_z).row(i));
-            mu=Sutherland(T,g);
+            mu=Sutherland((*qA).get(i,3),g);
             switch((*g).sch[1]) // switch over the LES model
             {
                 case 0:
@@ -136,8 +135,8 @@ matrix varHist(std::string caseName, computationalElement* cE, double d, double 
                     tau=(mu+mut)*Sr.noTrace();
                 break;
             }
-            var.set(i,0,0.5*rho*(sq(u)+sq(v)+sq(w))-tau.trace()/2.);
-            var.set(i,1,tau.doubleContr(Sr));
+            var.set(i,0,0.5*(*q).get(i,0)*(sq((*qA).get(i,0))+sq((*qA).get(i,1))+sq((*qA).get(i,2)))-tau.trace()/2.); // kinetic energy
+            var.set(i,1,tau.doubleContr(Sr)); // energy dissipation rate
         }
     }
     if (caseName=="adiabaticPoiseuille")
@@ -145,8 +144,7 @@ matrix varHist(std::string caseName, computationalElement* cE, double d, double 
        var.dim(Np,1);
        for (int i=0; i<Np; i++)
         {
-            u=(*qA).get(i,0);
-            var.set(i,0,u);
+            var.set(i,0,(*qA).get(i,0));  // velocity x-component
         }
     }
     if (caseName=="poiseuille")
@@ -154,8 +152,7 @@ matrix varHist(std::string caseName, computationalElement* cE, double d, double 
        var.dim(Np,1);
        for (int i=0; i<Np; i++)
         {
-            u=(*qA).get(i,0);
-            var.set(i,0,u);
+            var.set(i,0,(*qA).get(i,0));  // velocity x-component
         }
     }
     if (caseName=="cylinder")
@@ -163,8 +160,7 @@ matrix varHist(std::string caseName, computationalElement* cE, double d, double 
        var.dim(Np,1);
        for (int i=0; i<Np; i++)
         {
-            u=(*qA).get(i,0);
-            var.set(i,0,u);
+            var.set(i,0,(*qA).get(i,0));  // velocity x-component
         }
     }
     if (caseName=="airfoil")
@@ -172,8 +168,7 @@ matrix varHist(std::string caseName, computationalElement* cE, double d, double 
        var.dim(Np,1);
        for (int i=0; i<Np; i++)
         {
-            u=(*qA).get(i,0);
-            var.set(i,0,u);
+            var.set(i,0,(*qA).get(i,0));  // velocity x-component
         }
     }
     return var;
