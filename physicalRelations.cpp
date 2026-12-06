@@ -25,7 +25,7 @@ void now(int i, int m, global* g)
             time=(*g).snc[0]*(i+0.93501063096765);
         break;
     }
-    if ((*g).sch[4]>0)
+    if ((*g).sch[5]>0)
     {
         amp=radPerDeg*(*g).phy[9]; angFr=2*pi*(*g).phy[10]; phi=radPerDeg*(*g).phy[11];
         (*g).snc[2]=2.*pi*(*g).phy[8]*time+amp*std::sin(angFr*time+phi);

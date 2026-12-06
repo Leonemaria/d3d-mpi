@@ -70,12 +70,12 @@ int main(int argc, char* argv[])
         runDataFile.close();
         std::cout << "pol. order N=" << glb.sch[0] << std::endl;
         std::cout << "Num. of Modes=" << nModes(glb.sch[0]) << std::endl;
-        std::cout << "src=" << glb.sch[3] << std::endl;
+        std::cout << "src=" << glb.sch[4] << std::endl;
         std::cout << "dt=" << glb.snc[0] << std::endl;
         std::cout << "LES model=" << glb.sch[1] << std::endl;
     }
     MPI_Bcast(&glb.snc[0],1,MPI_DOUBLE,0,MPI_COMM_WORLD);
-    MPI_Bcast(glb.sch,5,MPI_INT,0,MPI_COMM_WORLD);
+    MPI_Bcast(glb.sch,6,MPI_INT,0,MPI_COMM_WORLD);
 //***************************************
     // imput of physical parametrs
     if (myRank==0)
@@ -83,7 +83,7 @@ int main(int argc, char* argv[])
         s="./"+caseName+"/input/physics.dat"; std::ifstream physicsFile(s); chk(physicsFile,s); // physics data
         readPhysics(physicsFile,&glb);
         physicsFile.close();
-        if (glb.sch[4]>0)
+        if (glb.sch[5]>0)
         {
             s="./"+caseName+"/input/relative.dat"; std::ifstream physicsFile(s); chk(physicsFile,s); // physics data
             readRelative(physicsFile,&glb);

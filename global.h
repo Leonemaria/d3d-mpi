@@ -44,11 +44,12 @@ struct global
      // ctr[8]: index of the rotation axis
      // ctr[9]: index of the translation axis
      // ctr[10]:initial perturbation flag
-    int sch[5]={}; // array of numerical scheme definers
+    int sch[6]={}; // array of numerical scheme definers
      // sch[0]: polynomials max order
      // sch[1]: kind of LES model
      // sch[2]: kind of convective intercell numerical flux
-     // sch[3]: source terms flag
-     // sch[4]: relative dynamics flag
+     // sch[3]: kind of viscous intercell numerical flux
+     // sch[4]: source terms flag
+     // sch[5]: relative dynamics flag
 };
 #endif

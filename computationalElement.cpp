@@ -9,7 +9,7 @@ computationalElement::computationalElement(global* g)
 {
 //
     // the computational tetrahedral element (according to Hesthaven&Waburton 2008, p.409)
-    if (((*g).sch[3]>0)||((*g).sch[4]>0)) {src=1;}
+    if (((*g).sch[4]>0)||((*g).sch[5]>0)) {src=1;}
     N=(*g).sch[0]; Nm=nModes(N); // polynomial order and number of nodal points
     int NF=N/2; NF=N;
     int NmF=nModes(NF);

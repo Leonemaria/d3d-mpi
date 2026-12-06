@@ -62,6 +62,7 @@ void readRun(std::ifstream &fin, global* g)
     fin >> (*g).sch[0]; skipLine(fin, 1);  // polynomials max order
     fin >> (*g).sch[1]; skipLine(fin, 1);  // kind of LES model
     fin >> (*g).sch[2]; skipLine(fin, 1);  // kind of convective intercell numerical flux
+    fin >> (*g).sch[3]; skipLine(fin, 1);  // kind of viscous intercell numerical flux
     fin >> (*g).ctr[0]; skipLine(fin, 1);  // initial number of time steps
     fin >> (*g).ctr[1]; skipLine(fin, 1);  // final number of time steps
     fin >> (*g).ctr[2]; skipLine(fin, 1);  // solution damping period
@@ -69,9 +70,9 @@ void readRun(std::ifstream &fin, global* g)
     fin >> (*g).ctr[4]; skipLine(fin, 1); // integrated quantities damping period
     fin >> (*g).ctr[5]; skipLine(fin, 1); // damping period of vtu/pvtu files
     fin >> (*g).snc[0]; skipLine(fin, 1); // time step
-    fin >> (*g).sch[3]; skipLine(fin, 1); // source terms flag
+    fin >> (*g).sch[4]; skipLine(fin, 1); // source terms flag
     fin >> (*g).ctr[6]; skipLine(fin, 1); // number of computed forces/moments
-    fin >> (*g).sch[4]; skipLine(fin, 1); // relative dynamics flag
+    fin >> (*g).sch[5]; skipLine(fin, 1); // relative dynamics flag
     fin >> (*g).ctr[10];                  // initial perturbation flag
 }
 double readMesh(std::ifstream &fin1, std::ifstream &fin2, int nNodes, vector3D xN[], int nCells, physicalElement e[], global* g, computationalElement *cc, boundaryCondition BC[], int rank)
@@ -188,7 +189,7 @@ void makeVtu(std::string caseName, computationalElement* cc, physicalElement e[]
         {
             q=qq.row(k);
             xP=e[iC].getX((*cc).getRqN(k));
-            if ((*g).sch[4]>0)
+            if ((*g).sch[5]>0)
             {
                 xA=absoluteX(xP,g);
                 fileVisual << "        " <<  xA[0] << " " << xA[1] << " " << xA[2] << std::endl;

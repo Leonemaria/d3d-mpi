@@ -54,7 +54,7 @@ void iniFunc(std::string caseName, int i, vector3D x, matrix* q,  global* g, bou
                             (*q).set(i,3,0.);
                         break;
                     }
-                    if ((*g).sch[4]>0) {relativeQ(i,q,x,g);}
+                    if ((*g).sch[5]>0) {relativeQ(i,q,x,g);}
                 }    
             }
         }

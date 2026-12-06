@@ -47,7 +47,7 @@ class physicalElement
         double integralS(int iS, matrix m);
         matrix integralSM(int iS, matrix m);
         double Jacobian();
-        matrix LaxFriedrichs(int iS, matrix qInt, matrix qExt, matrix fInt, matrix fExt);
+        matrix LaxFriedrichs(int iS, matrix qInt, matrix qExt);
         void mkRot(int iS);
         int nQuadPoints();
         int ord();
