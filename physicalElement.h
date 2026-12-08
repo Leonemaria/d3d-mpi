@@ -59,6 +59,7 @@ class physicalElement
         void step_0(boundaryCondition BC[], int myRank, matrix qSnd[]);
         void step_I(int m, std::string nameCase, physicalElement e[], boundaryCondition BC[], bool dmpH, int myRank,
                     matrix qRcv[], matrix fSnd[], matrix* forces);
+        void step_Ib(int m, physicalElement e[], bool dmpR, int myRank, matrix qRcv[], matrix fRcv[]);
         void step_II(int m, physicalElement e[], bool dmpR, int myRank, matrix qRcv[], matrix fRcv[]);
         double* toAM();
         void viscousFlux(matrix vF[], double u, double v, double w, symTensor tau, vector3D heat);

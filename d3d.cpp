@@ -187,7 +187,8 @@ int main(int argc, char* argv[])
             for (int j=0; j<jnFaces[i].size();j+=2)
             {
                 e[jnFaces[i][j]].setJoin(jnFaces[i][j+1],1,i); // the second element in the face join vector of the joined cell
-                e[jnFaces[i][j]].setJoin(jnFaces[i][j+1],2,j/2); // the second element in the face join vector of the joined cell
+                // is substituted with the index of the joined process in the joined processes vector               
+                e[jnFaces[i][j]].setJoin(jnFaces[i][j+1],2,j/2); // the third element in the face join vector of the joined cell
                 // is substituted with the index of the face in the interface wall
             }
         }
@@ -251,6 +252,11 @@ int main(int argc, char* argv[])
             }
             MPI_Waitall(2*nJnPr,rqs,MPI_STATUSES_IGNORE);
 //
+            #pragma omp parallel for schedule(static)
+            for (int iC=0; iC<nCells; iC++)
+            {
+                e[iC].step_Ib(ii,e,dmpR,myRank,qRcv,fRcv); // completes the substep adding surface integral
+            }
             #pragma omp parallel for schedule(static)
             for (int iC=0; iC<nCells; iC++)
             {
