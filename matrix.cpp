@@ -478,6 +478,13 @@ matrix matrix::operator-() const
 {
     return (*this)*(-1);
 }
+void matrix::operator*=(const double c)
+{
+    for (int i=0; i<nr*nc; i++)
+    {
+        a[i]*=c;
+    }    
+}
 matrix operator*(double c, const matrix& m)
 {
     matrix mat(m.nR(),m.nC());
@@ -496,11 +503,7 @@ matrix operator*(int c, const matrix& m)
     }
     return mat;
 }
-
-
-
-
-
+//
 // constructors of intMatrix
 intMatrix::intMatrix()
 {

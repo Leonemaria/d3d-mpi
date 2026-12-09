@@ -200,10 +200,10 @@ matrix computationalElement::RHS_V(matrix f[], matrix* B, vector3D r_x, vector3D
     if(src>0) { return (r_x[0]*D_r+r_x[1]*D_s+r_x[2]*D_t)*f[0]+(r_y[0]*D_r+r_y[1]*D_s+r_y[2]*D_t)*f[1]+(r_z[0]*D_r+r_z[1]*D_s+r_z[2]*D_t)*f[2]+E*(*B);}
     else {return (r_x[0]*D_r+r_x[1]*D_s+r_x[2]*D_t)*f[0]+(r_y[0]*D_r+r_y[1]*D_s+r_y[2]*D_t)*f[1]+(r_z[0]*D_r+r_z[1]*D_s+r_z[2]*D_t)*f[2];}
 }
-matrix computationalElement::RHS_S(matrix fS[])
+matrix computationalElement::RHS_S(double JS[], matrix fS[])
 {
 // Right Hand Side computation (surface contributions)
-    return ES[0]*fS[0]+ES[1]*fS[1]+ES[2]*fS[2]+ES[3]*fS[3];
+    return ES[0]*(JS[0]*fS[0])+ES[1]*(JS[1]*fS[1])+ES[2]*(JS[2]*fS[2])+ES[3]*(JS[3]*fS[3]);
 }
 void computationalElement::gradSolution(matrix* A_x, matrix* A_y, matrix* A_z, matrix f, matrix fS[], vector3D r_x, vector3D r_y, vector3D r_z,vector3D n[])
 {
@@ -235,26 +235,26 @@ void computationalElement::RK_V(double d, int m, matrix* KA, matrix* A, matrix* 
          break;
     }
 }
-void computationalElement::RK_S(double d, int m, matrix* KA, matrix* A, matrix* A_0, matrix fS[])
+void computationalElement::RK_S(double d, int m, matrix* KA, matrix* A, matrix* A_0, double JS[], matrix fS[])
 {
 // five step fourth order Runge Kutta scheme (addition of surface integral)
 // RK substep (surface contributions)
     switch (m)
     {
         case 0:
-            (*A)-=0.391752226571890*d*RHS_S(fS);
+            (*A)-=0.391752226571890*d*RHS_S(JS,fS);
         break;
         case 1:
-            (*A)-=0.368410593050371*d*RHS_S(fS);
+            (*A)-=0.368410593050371*d*RHS_S(JS,fS);
         break;
         case 2:
-            (*A)-=0.251891774271694*d*RHS_S(fS);
+            (*A)-=0.251891774271694*d*RHS_S(JS,fS);
         break;
         case 3:
-            (*A)-=0.544974750228521*d*RHS_S(fS); (*KA)+=0.116872329662213*(*A); (*A)+=0.178079954393132*(*A_0);
+            (*A)-=0.544974750228521*d*RHS_S(JS,fS); (*KA)+=0.116872329662213*(*A); (*A)+=0.178079954393132*(*A_0);
         break;
         case 4:
-            (*A)-=0.226007483236906*d*RHS_S(fS);
+            (*A)-=0.226007483236906*d*RHS_S(JS,fS);
          break;
     }
 }

@@ -65,6 +65,7 @@ class matrix
         matrix operator*(const int c) const;
         matrix operator/(const int c) const;
         matrix operator-() const;
+        void operator*=(double c);
         friend matrix operator*(double c, const matrix& m);
         friend matrix operator*(int c, const matrix& m);
     private:
