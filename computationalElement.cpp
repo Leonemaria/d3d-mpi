@@ -207,7 +207,7 @@ matrix computationalElement::RHS_S(double JS[], matrix fS[])
 }
 void computationalElement::gradSolution(matrix* A_x, matrix* A_y, matrix* A_z, matrix f, matrix fS[], vector3D r_x, vector3D r_y, vector3D r_z,vector3D n[])
 {
-    matrix EfS[4]; for (int iS=0; iS<4; iS++) {EfS[iS]=ES[iS]*fS[iS];}
+    matrix EfS[4]; for (int iS=0; iS<4; iS++) {EfS[iS]=ES[iS].prod(fS[iS],nAux);}
     (*A_x)=-(r_x[0]*D_r+r_x[1]*D_s+r_x[2]*D_t)*f+EfS[0]*n[0][0]+EfS[1]*n[1][0]+EfS[2]*n[2][0]+EfS[3]*n[3][0];
     (*A_y)=-(r_y[0]*D_r+r_y[1]*D_s+r_y[2]*D_t)*f+EfS[0]*n[0][1]+EfS[1]*n[1][1]+EfS[2]*n[2][1]+EfS[3]*n[3][1];
     (*A_z)=-(r_z[0]*D_r+r_z[1]*D_s+r_z[2]*D_t)*f+EfS[0]*n[0][2]+EfS[1]*n[1][2]+EfS[2]*n[2][2]+EfS[3]*n[3][2];

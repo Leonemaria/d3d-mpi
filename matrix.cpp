@@ -288,6 +288,30 @@ void matrix::print(const std::string s) const
     }
     std::cout << "==================" << std::endl;
 }
+matrix matrix::prod(const matrix& m, int l)
+{
+    double e;
+    matrix mat(nr,l);
+    int ij=0;
+    int ik0=0, ik;
+    for(int i=0; i<nr; i++)
+    {
+        for(int j=0; j<l; j++)
+        {
+             ik=ik0;
+             e=0.;
+             for(int k=0; k<nc; k++)
+             {
+                 e+=a[ik]*m.a[m.nC()*k+j];
+                 ik++;
+             }
+             mat.a[ij]=e;
+             ij++;
+        }
+        ik0+=nc;
+    }
+    return mat;
+}
 matrix matrix::row(int i) const
 {
     matrix r(1,nc);

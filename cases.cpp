@@ -118,12 +118,13 @@ matrix varHist(std::string caseName, computationalElement* cE, double d, double 
     matrix var;
     if (caseName=="taylorgreen")
     {
-       var.dim(Np,2);
+       var.dim(Np,4);
        for (int i=0; i<Np; i++)
         {
-            double mu, mut=0.;
+            double mu, mut=0., div;
             symTensor Sr, tau;
             Sr=strainRate((*q_x).row(i),(*q_y).row(i),(*q_z).row(i));
+            div=(*q_x).get(i,0)+(*q_y).get(i,1)+(*q_z).get(i,2);
             mu=Sutherland((*qA).get(i,3),g);
             switch((*g).sch[1]) // switch over the LES model
             {
@@ -136,7 +137,9 @@ matrix varHist(std::string caseName, computationalElement* cE, double d, double 
                 break;
             }
             var.set(i,0,0.5*(*q).get(i,0)*(sq((*qA).get(i,0))+sq((*qA).get(i,1))+sq((*qA).get(i,2)))-tau.trace()/2.); // kinetic energy
-            var.set(i,1,tau.doubleContr(Sr)); // energy dissipation rate
+            var.set(i,1,mu*tau.doubleContr(Sr)); // energy dissipation rate
+            var.set(i,2,4.*mu*sq(div)/3.); // energy dissipation rate
+            var.set(i,3,pressure(q,g)*div); // energy dissipation rate
         }
     }
     if (caseName=="adiabaticPoiseuille")

@@ -383,8 +383,6 @@ void physicalElement::step_I(int m, std::string nameCase, physicalElement e[], b
     matrix numFlx[4];
     for (int iS=0; iS<4; iS++)
     {
-        flxS[iS].zero();
-        numFlx[iS].dim(Npq2,nAux);
         if (BS[iS])
         {
             int kind=BC[join.get(iS,3)].getKind(0);
@@ -393,18 +391,18 @@ void physicalElement::step_I(int m, std::string nameCase, physicalElement e[], b
                 switch (kind)
                 {
                     case 11: // Weak-Riemann farfield condition, neglecting viscous effects (Mengaldo et al. 2014, p.7) 
-                        numFlx[iS].set(i,0,JS[iS]*getQAS(iS,i));
+                        flxS[iS].set(i,0,JS[iS]*getQAS(iS,i));
                     break;
                     case 12: // Weak-Riemann farfield condition, neglecting viscous effects (Mengaldo et al. 2014, p.7) 
-                        numFlx[iS].set(i,0,JS[iS]*getQAS(iS,i));
+                        flxS[iS].set(i,0,JS[iS]*getQAS(iS,i));
                     break;
                     case 21: // weak-Riemann no-slip isothermal condition (Mengaldo et al. 2014, p.18 and 19)
-                        for (int eq=0; eq<nAux; eq++) {numFlx[iS].set(i,eq,JS[iS]*BC[join.get(iS,3)].getQ(eq+nEq+1));}
+                        for (int eq=0; eq<nAux; eq++) {flxS[iS].set(i,eq,JS[iS]*BC[join.get(iS,3)].getQ(eq+nEq+1));}
                     break;
                     case 22: // weak-Riemann no-slip adiabatic condition (Mengaldo et al. 2014, p.20)
                              // for this case the temperature is not set to a specific value (so it is kept as the internal value)
-                        for (int eq=0; eq<nAux-1; eq++) {numFlx[iS].set(i,eq,JS[iS]*BC[join.get(iS,3)].getQ(eq+nEq+1));}
-                        numFlx[iS].set(i,3,JS[iS]*pressure(qS[iS].row(i),glb)/qS[iS].get(i,0));
+                        for (int eq=0; eq<nAux-1; eq++) {flxS[iS].set(i,eq,JS[iS]*BC[join.get(iS,3)].getQ(eq+nEq+1));}
+                        flxS[iS].set(i,3,JS[iS]*pressure(qS[iS].row(i),glb)/qS[iS].get(i,0));
                     break;
                 }
             }
@@ -423,14 +421,14 @@ void physicalElement::step_I(int m, std::string nameCase, physicalElement e[], b
                             for (int i=0; i<Npq2; i++)
                             {
                                 iExt=(*cE).extIndex(i,join.get(iS,3)); // i index of the point on the connected element side
-                                numFlx[iS].set(i,0,JS[iS]*e[eJ].getQAS(iSExt,iExt));
+                                flxS[iS].set(i,0,JS[iS]*e[eJ].getQAS(iSExt,iExt));
                             }
                         }
                         else
                         {
                             for (int i=0; i<Npq2; i++)
                             {
-                                numFlx[iS].set(i,0,JS[iS]*getQAS(iS,i));
+                                flxS[iS].set(i,0,JS[iS]*getQAS(iS,i));
                             }
                         }
                     break;
@@ -439,7 +437,7 @@ void physicalElement::step_I(int m, std::string nameCase, physicalElement e[], b
                         for (int i=0; i<Npq2; i++)
                         {
                             iExt=(*cE).extIndex(i,join.get(iS,3)); // i index of the point on the connected element side
-                            numFlx[iS].set(i,0,JS[iS]*0.5*(getQAS(iS,i)+e[eJ].getQAS(iSExt,iExt)));
+                            flxS[iS].set(i,0,JS[iS]*0.5*(getQAS(iS,i)+e[eJ].getQAS(iSExt,iExt)));
                         }
                     break;
                 }
@@ -456,14 +454,14 @@ void physicalElement::step_I(int m, std::string nameCase, physicalElement e[], b
                             for (int i=0; i<Npq2; i++)
                             {
                                 iExt=(*cE).extIndex(i,join.get(iS,3)); // i index of the point on the connected element side
-                                numFlx[iS].set(i,0,JS[iS]*qAuxiliary(qRcv[jPr].row(jFc*Npq2+iExt),glb));
+                                flxS[iS].set(i,0,JS[iS]*qAuxiliary(qRcv[jPr].row(jFc*Npq2+iExt),glb));
                             }
                         }
                         else
                         {
                             for (int i=0; i<Npq2; i++)
                             {
-                               numFlx[iS].set(i,0,JS[iS]*getQAS(iS,i));
+                               flxS[iS].set(i,0,JS[iS]*getQAS(iS,i));
                             }
                         }    
                     break;
@@ -473,7 +471,7 @@ void physicalElement::step_I(int m, std::string nameCase, physicalElement e[], b
                         for (int i=0; i<Npq2; i++)
                         {
                             iExt=(*cE).extIndex(i,join.get(iS,3)); // i index of the point on the connected element side
-                            numFlx[iS].set(i,0,JS[iS]*0.5*(getQAS(iS,i)+qAuxiliary(qRcv[jPr].row(jFc*Npq2+iExt),glb)));
+                            flxS[iS].set(i,0,JS[iS]*0.5*(getQAS(iS,i)+qAuxiliary(qRcv[jPr].row(jFc*Npq2+iExt),glb)));
                         }
                     break;
                 }
@@ -491,7 +489,7 @@ void physicalElement::step_I(int m, std::string nameCase, physicalElement e[], b
     }
     // computes the auxiliary variable gradients
     matrix A_x, A_y, A_z;
-    (*cE).gradSolution(&A_x,&A_y,&A_z,qqAux,numFlx,r_x,r_y,r_z,n); //  solves for mode amplitudes of auxiliary variable gradients
+    (*cE).gradSolution(&A_x,&A_y,&A_z,qqAux,flxS,r_x,r_y,r_z,n); //  solves for mode amplitudes of auxiliary variable gradients
     matrix qq_x=(*cE).getPHI()*A_x; matrix qq_y=(*cE).getPHI()*A_y; matrix qq_z=(*cE).getPHI()*A_z; // compute the aux. variable gradients on volume quadrature points
     matrix q_xS[4], q_yS[4], q_zS[4];
     for (int iS=0; iS<4; iS++)

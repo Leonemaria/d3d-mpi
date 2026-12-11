@@ -39,9 +39,10 @@ class matrix
         matrix part(int i, int l) const; 
         matrix part(int i, int j, int h, int l) const; 
         void pivot(int i);
-        matrix pw(int n) const;
         void print() const;
         void print(const std::string s) const;
+        matrix prod(const matrix& m, int l);
+        matrix pw(int n) const;
         matrix row(int i) const;
         void set(int i, int j, double aij);
         void set(int i, double ai);
