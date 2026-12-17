@@ -214,7 +214,7 @@ void computationalElement::gradSolution(matrix* A_x, matrix* A_y, matrix* A_z, m
 }
 void computationalElement::RK_V(double d, int m, matrix* KA, matrix* A, matrix* A_0, matrix f[], matrix* B, vector3D r_x, vector3D r_y, vector3D r_z)
 {
-// five step fourth order Runge Kutta scheme SSPRK(5,4) (Gottlieb&Ketcheson&Shu p.23)
+// five step fourth order Runge Kutta scheme SSPRK(5,4) (Gottlieb&Ketcheson&Shu 2011, p.23)
 // RK substep (with volume intergral contributions only)
     switch (m)
     {

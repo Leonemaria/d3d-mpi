@@ -414,7 +414,7 @@ void physicalElement::step_I(int m, std::string nameCase, physicalElement e[], b
                 int eJ=join.get(iS,1); // index of the element connected to iS-th side
                 switch ((*glb).sch[3])
                 {
-                    case 0: // LDG
+                    case 0: // LDG-OS (Atkins 2009, p.4; Cockburn&Shu 1998)
                         if (eJ>mySelf)
                         {
                             int iSExt=join.get(iS,2), iExt;
@@ -432,7 +432,7 @@ void physicalElement::step_I(int m, std::string nameCase, physicalElement e[], b
                             }
                         }
                     break;
-                    case 1: // BR1
+                    case 1: // BR1 (Bassi&Rebay 1997)
                         int iSExt=join.get(iS,2), iExt;
                         for (int i=0; i<Npq2; i++)
                         {
@@ -447,7 +447,7 @@ void physicalElement::step_I(int m, std::string nameCase, physicalElement e[], b
                 int jPr=join.get(iS,1);
                 switch ((*glb).sch[3])
                 {
-                    case 0: // LDG
+                    case 0: // LDG-OS
                         if (jPr>myRank)
                         {
                             int jFc=join.get(iS,2), iExt;
@@ -578,14 +578,14 @@ void physicalElement::step_Ib(int m, physicalElement e[], bool dmpR, int myRank,
                                 flxS[iS].set(i,0,flxS[iS].row(i)+LaxFriedrichs(iS,qS[iS].row(i),e[eJ].getQS(iSExt,iExt))); // numerical flux times face Jacobian
                             }
                         break;
-                        case 1: // HLL
+                        case 1: // HLL (Toro 1997)
                             for (int i=0; i<Npq2; i++)
                             {
                                 iExt=(*cE).extIndex(i,join.get(iS,3)); // index of the point on the connected element side
                                 flxS[iS].set(i,0,flxS[iS].row(i)+HLL(iS,qS[iS].row(i),e[eJ].getQS(iSExt,iExt))); //  numerical flux times face Jacobian
                             }
                         break;
-                        case 2: // HLLC
+                        case 2: // HLLC (Toro 1997)
                             for (int i=0; i<Npq2; i++)
                             {
                                 iExt=(*cE).extIndex(i,join.get(iS,3)); // index of the point on the connected element side
@@ -629,21 +629,21 @@ void physicalElement::step_II(int m, physicalElement e[], bool dmpR, int myRank,
                 }
                 switch((*glb).sch[2]) // switch over the kind of numerical convective flux
                 {
-                    case 0: // Lax-Friedrichs+LDG/BR1
+                    case 0: // Lax-Friedrichs+LDG-OS/BR1
                         for (int i=0; i<Npq2; i++)
                         {
                             iExt=(*cE).extIndex(i,join.get(iS,3)); // index of the point on the connected element side
                             flxS[iS].set(i,0,flxS[iS].row(i)+LaxFriedrichs(iS,qS[iS].row(i),qRcv[jPr].row(jFc*Npq2+iExt))); // numerical flux times face Jacobian
                         }
                     break;
-                    case 1: // HLL
+                    case 1: // HLL+LDG-OS/BR1
                         for (int i=0; i<Npq2; i++)
                         {
                             iExt=(*cE).extIndex(i,join.get(iS,3)); // index of the point on the connected element side
                             flxS[iS].set(i,0,flxS[iS].row(i)+HLL(iS,qS[iS].row(i),qRcv[jPr].row(jFc*Npq2+iExt))); //  numerical flux times face Jacobian
                         }
                     break;
-                    case 2: // HLLC
+                    case 2: // HLLC+LDG-OS/BR1
                         for (int i=0; i<Npq2; i++)
                         {
                             iExt=(*cE).extIndex(i,join.get(iS,3)); // index of the point on the connected element side

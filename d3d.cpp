@@ -322,3 +322,15 @@ int main(int argc, char* argv[])
     MPI_Finalize();
     return 0;
 }
+// REFERENCES
+//    H.L. Atkins (2009) Super-convergence of Discontinuous Galerkin Method Applied to the Navier-Stokes Equations" AIAAA 2009-3787
+//    F. Bassi & S. Rebay (1997) "A High-Order Accurate Discontinuous Finite Element Method for the Numerical Solution of the Compressible Navier–Stokes
+//    B. Cockburn & C.W. Shu (1998) "The Local Discontinuous Galerkin Method for Time-Dependent Convection-Diffusion Systems", SIAM Journal on Numerical Analysis.
+//    S. Gottlieb, D. Ketcheson, C.W. Shu (2011) "Strong Stability Preserving Runge-Kutta and Multistep Time Discretizations", World Scientific.
+//    J.S. Hesthaven & T. Warburton (2008) "Nodal Discontinuous Galerkin Methods - Algorithms, Analysis, and Applications", Springer.
+//    L. Liu a & S. Song (2025) "High-order Runge–Kutta type large time-stepping schemes for the compressible Euler equations", Applied Mathematics Letters 164.
+//    G. Mengaldo,D. De Grazia, J. Peiro,  A. Farrington, F. Witherden, P.E. Vincent, S.J. Sherwin (2014) "A Guide to the Implementation of Boundary Conditions
+//        in Compact High-Order Methods for Compressible Aerodynamics", AIAA 2014-2923.
+//        Equations", Journal of Computational Physiscs 131.
+//    E.F. Toro (1997) "Riemann Solvers and Numerical Methods for Fluid Dynamics", Springer.
+//

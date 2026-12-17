@@ -8,7 +8,7 @@ double energy(double rho, double rhoU, double rhoV, double rhoW, double p, globa
 void now(int i, int m, global* g)
 {
     double time, amp, angFr, phi;
-    switch(m) //switch on RK substep (the coefficent for the RK time have been derived as in Liu and Song 2025, eq. 2.2 and subsequent line)
+    switch(m) //switch on RK substep (the coefficent for the RK time have been derived as in Liu&Song 2025, eq. 2.2 and subsequent line)
     {
         case(0):
             time=(*g).snc[0]*i;
