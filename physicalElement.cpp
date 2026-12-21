@@ -164,41 +164,46 @@ vector3D physicalElement::getX(vector3D rP)
 matrix physicalElement::HLL(int iS, matrix qInt, matrix qExt)
 // HLL approximated Riemann solver for intercell/boundary convective fluxes (Toro 1997, p.297)
 {
+    double uG=0.;
     matrix flxHLL(1,5);
     double gaM2=(*glb).phy[6];
     double pInt=pressure(&qInt,glb), pExt=pressure(&qExt,glb);
     double cInt=soundSpeed(&qInt,glb), cExt=soundSpeed(&qExt,glb);
-    qExt.set(0,1,qExt.part(0,1,1,3)*rot[iS]); qInt.set(0,1,qInt.part(0,1,1,3)*rot[iS]); // local ref. rotation (Mengaldo et al. 2014, p.28)
-    double rhoI=qInt.get(0), rhoUI=qInt.get(1), rhoE=qExt.get(0), rhoUE=qExt.get(1);
-    double uI=rhoUI/rhoI, rhoVI=qInt.get(2), rhoWI=qInt.get(3), EI=qInt.get(4);
-    double uE=rhoUE/rhoE, rhoVE=qExt.get(2), rhoWE=qExt.get(3), EE=qExt.get(4);
+    qExt.set(0,1,qExt.part(0,1,1,3)*rot[iS]); qInt.set(0,1,qInt.part(0,1,1,3)*rot[iS]);  // local ref. rotation (Mengaldo et al. 2014, p.28)
+    double rhoI=qInt.get(0), rhoUI=qInt.get(1), rhoVI=qInt.get(2), rhoWI=qInt.get(3), uI=rhoUI/rhoI, vI=rhoVI/rhoI, wI=rhoWI/rhoI;
+    double rhoE=qExt.get(0), rhoUE=qExt.get(1), rhoVE=qExt.get(2), rhoWE=qExt.get(3), uE=rhoUE/rhoE, vE=rhoVE/rhoE, wE=rhoWE/rhoE;
+    double EI=qInt.get(4), EE=qExt.get(4);
     double SInt=uI-cInt, SExt=uE+cExt; // wave propagation speeds (Toro 1997, p.302)
-    if (SInt>0)
+    
+    if (SInt>uG)
     {
-        flxHLL.set(0,rhoUI);
-        flxHLL.set(1,rhoUI*uI+pInt/gaM2);
-        flxHLL.set(2,rhoVI*uI);
-        flxHLL.set(3,rhoWI*uI);
-        flxHLL.set(4,uI*(EI+pInt));
+        double uRel=uI-uG;
+        flxHLL.set(0,rhoI*uRel);
+        flxHLL.set(1,rhoUI*uRel+pInt/gaM2);
+        flxHLL.set(2,rhoVI*uRel);
+        flxHLL.set(3,rhoWI*uRel);
+        flxHLL.set(4,uRel*EI+uI*pInt);
     }
     else
     {
-        if (SExt<0)
+        if (SExt<uG)
         {
-            flxHLL.set(0,rhoUE);
-            flxHLL.set(1,rhoUE*uE+pExt/gaM2);
-            flxHLL.set(2,rhoVE*uE);
-            flxHLL.set(3,rhoWE*uE);
-            flxHLL.set(4,uE*(EE+pExt));
+            double uRel=uE-uG;
+            flxHLL.set(0,rhoE*uRel);
+            flxHLL.set(1,rhoUE*uRel+pExt/gaM2);
+            flxHLL.set(2,rhoVE*uRel);
+            flxHLL.set(3,rhoWE*uRel);
+            flxHLL.set(4,uRel*EE+uE*pExt);
         }
         else
         {
-            double dS=SExt-SInt; double C0=SExt/dS, C1=-SInt/dS, C2=SInt*SExt/dS;
-            flxHLL.set(0,C0*qInt.get(1)+C1*qExt.get(1)+C2*(rhoE-rhoI));
-            flxHLL.set(1,C0*(rhoUI*uI+pInt/gaM2)+C1*(rhoUE*uE+pExt/gaM2)+C2*(rhoUE-rhoUI));
-            flxHLL.set(2,C0*rhoVI*uI+C1*rhoVE*uE+C2*(rhoVE-rhoVI));
-            flxHLL.set(3,C0*rhoWI*uI+C1*rhoWE*uE+C2*(rhoWE-rhoWI));
-            flxHLL.set(4,C0*uI*(EI+pInt)+C1*uE*(EE+pExt)+C2*(EE-EI));        
+            double dS=SExt-SInt; double C0=(SExt-uG)/dS, C1=-(SInt-uG)/dS, C2=(SInt-uG)*(SExt-uG)/dS;
+            double uIRel=uI-uG, SIRel=SInt-uG, uERel=uE-uG, SERel=SExt-uG;
+            flxHLL.set(0,C0*rhoI*(uIRel)+C1*rhoE*uERel+C2*(rhoE-rhoI));
+            flxHLL.set(1,C0*(rhoUI*uIRel+pInt/gaM2)+C1*(rhoUE*uERel+pExt/gaM2)+C2*(rhoUE-rhoUI));
+            flxHLL.set(2,C0*rhoVI*uIRel+C1*rhoVE*uERel+C2*(rhoVE-rhoVI));
+            flxHLL.set(3,C0*rhoWI*uIRel+C1*rhoWE*uERel+C2*(rhoWE-rhoWI));
+            flxHLL.set(4,C0*(uIRel*EI+uI*pInt)+C1*(uERel*EE+uE*pExt)+C2*(EE-EI));        
         }
     }            
     flxHLL.set(0,1,flxHLL.part(0,1,1,3)*invRot[iS]); // inverse rotation (Mengaldo et al. 2014, p.28)
@@ -207,54 +212,59 @@ matrix physicalElement::HLL(int iS, matrix qInt, matrix qExt)
 matrix physicalElement::HLLC(int iS, matrix qInt, matrix qExt)
 // HLLC approximated Riemann solver for intercell/boundary convective fluxes (Toro 1997, p.301)
 {
+    double uG=0.;
     matrix flxHLLC(1,5);
     double gaM2=(*glb).phy[6];
     double pInt=pressure(&qInt,glb), pExt=pressure(&qExt,glb);
     double cInt=soundSpeed(&qInt,glb), cExt=soundSpeed(&qExt,glb);
     qExt.set(0,1,qExt.part(0,1,1,3)*rot[iS]); qInt.set(0,1,qInt.part(0,1,1,3)*rot[iS]);  // local ref. rotation (Mengaldo et al. 2014, p.28)
-    double rhoI=qInt.get(0), rhoUI=qInt.get(1), rhoE=qExt.get(0), rhoUE=qExt.get(1);
-    double uI=rhoUI/rhoI, rhoVI=qInt.get(2), rhoWI=qInt.get(3), EI=qInt.get(4);
-    double uE=rhoUE/rhoE, rhoVE=qExt.get(2), rhoWE=qExt.get(3), EE=qExt.get(4);
+    double rhoI=qInt.get(0), rhoUI=qInt.get(1), rhoVI=qInt.get(2), rhoWI=qInt.get(3), uI=rhoUI/rhoI, vI=rhoVI/rhoI, wI=rhoWI/rhoI;
+    double rhoE=qExt.get(0), rhoUE=qExt.get(1), rhoVE=qExt.get(2), rhoWE=qExt.get(3), uE=rhoUE/rhoE, vE=rhoVE/rhoE, wE=rhoWE/rhoE;
+    double EI=qInt.get(4), EE=qExt.get(4);
     double SInt=uI-cInt, SExt=uE+cExt; // wave propagation speeds (Toro 1997, p.302)
     
-    if (SInt>0)
+    if (SInt>uG)
     {
-        flxHLLC.set(0,rhoUI);
-        flxHLLC.set(1,rhoUI*uI+pInt/gaM2);
-        flxHLLC.set(2,rhoVI*uI);
-        flxHLLC.set(3,rhoWI*uI);
-        flxHLLC.set(4,uI*(EI+pInt));
+        double uRel=uI-uG;
+        flxHLLC.set(0,rhoI*uRel);
+        flxHLLC.set(1,rhoUI*uRel+pInt/gaM2);
+        flxHLLC.set(2,rhoVI*uRel);
+        flxHLLC.set(3,rhoWI*uRel);
+        flxHLLC.set(4,uRel*EI+uI*pInt);
     }
     else
     {
-        if (SExt<0)
+        if (SExt<uG)
         {
-            flxHLLC.set(0,rhoUE);
-            flxHLLC.set(1,rhoUE*uE+pExt/gaM2);
-            flxHLLC.set(2,rhoVE*uE);
-            flxHLLC.set(3,rhoWE*uE);
-            flxHLLC.set(4,uE*(EE+pExt));
+            double uRel=uE-uG;
+            flxHLLC.set(0,rhoE*uRel);
+            flxHLLC.set(1,rhoUE*uRel+pExt/gaM2);
+            flxHLLC.set(2,rhoVE*uRel);
+            flxHLLC.set(3,rhoWE*uRel);
+            flxHLLC.set(4,uRel*EE+uE*pExt);
         }
         else
         {
             double SM=((pExt-pInt)/gaM2+rhoUI*(SInt-uI)-rhoUE*(SExt-uE))/(rhoI*(SInt-uI)-rhoE*(SExt-uE)); // middle wave speed (Toro 1997, p.305)
-            if (SM>=0.)
+            if (SM>=uG)
             {
-                double C0=(SInt-uI)/(SInt-SM);
-                flxHLLC.set(0,rhoUI+SInt*(C0*rhoI-rhoI));
-                flxHLLC.set(1,rhoUI*uI+pInt/gaM2+SInt*(C0*rhoI*SM-rhoUI));
-                flxHLLC.set(2,rhoVI*uI+SInt*(C0*rhoVI-rhoVI));
-                flxHLLC.set(3,rhoWI*uI+SInt*(C0*rhoWI-rhoWI));
-                flxHLLC.set(4,uI*(EI+pInt)+SInt*(C0*rhoI*(EI/rhoI+(SM-uI)*(SM*gaM2+pInt/(rhoI*(SInt-uI))))-EI));
+                double rhoStar=rhoI*(SInt-uI)/(SInt-SM), EStar=rhoStar*(EI/rhoI+(SM-uI)*(SM*gaM2+pInt/(rhoI*(SInt-uI))));
+                double uRel=uI-uG, SRel=SInt-uG;
+                flxHLLC.set(0,rhoI*uRel+SRel*(rhoStar-rhoI));
+                flxHLLC.set(1,rhoUI*uRel+pInt/gaM2+SRel*(rhoStar*SM-rhoUI));
+                flxHLLC.set(2,rhoVI*uRel+SRel*(rhoStar*vI-rhoVI));
+                flxHLLC.set(3,rhoWI*uRel+SRel*(rhoStar*wI-rhoWI));
+                flxHLLC.set(4,uRel*EI+uI*pInt+SRel*(EStar-EI));
             }
             else
             {
-                double C0=(SExt-uE)/(SExt-SM);
-                flxHLLC.set(0,rhoUE+SExt*(C0*rhoE-rhoE));
-                flxHLLC.set(1,rhoUE*uE+pExt/gaM2+SExt*(C0*rhoE*SM-rhoUE));
-                flxHLLC.set(2,rhoVE*uE+SExt*(C0*rhoVE-rhoVE));
-                flxHLLC.set(3,rhoWE*uE+SExt*(C0*rhoWE-rhoWE));
-                flxHLLC.set(4,uE*(EE+pExt)+SExt*(C0*rhoE*(EE/rhoE+(SM-uE)*(SM*gaM2+pExt/(rhoE*(SExt-uE))))-EE));
+                double rhoStar=rhoI*(SExt-uE)/(SExt-SM), EStar=rhoStar*(EE/rhoE+(SM-uE)*(SM*gaM2+pExt/(rhoE*(SExt-uE))));
+                double uRel=uE-uG, SRel=SExt-uG;
+                flxHLLC.set(0,rhoE*uRel+SRel*(rhoStar-rhoE));
+                flxHLLC.set(1,rhoUE*uRel+pExt/gaM2+SRel*(rhoStar*SM-rhoUE));
+                flxHLLC.set(2,rhoVE*uRel+SRel*(rhoStar*vE-rhoVE));
+                flxHLLC.set(3,rhoWE*uRel+SRel*(rhoStar*wE-rhoWE));
+                flxHLLC.set(4,uRel*EE+uE*pInt+SRel*(EStar-EE));
             }       
         }
     }            
@@ -296,11 +306,12 @@ double physicalElement::Jacobian()
 matrix physicalElement::LaxFriedrichs(int iS, matrix qInt, matrix qExt)
 // Penalization term in Lax-Friedrichs numerical flux
 {
+    double uG=0.;
     double UnInt=(qInt.get(1)*n[iS][0]+qInt.get(2)*n[iS][1]+qInt.get(3)*n[iS][2])/qInt.get(0);
     double UnExt=(qExt.get(1)*n[iS][0]+qExt.get(2)*n[iS][1]+qExt.get(3)*n[iS][2])/qExt.get(0);
     double cInt=soundSpeed(&qInt,glb),cExt=soundSpeed(&qExt,glb);
-    double C=std::max(abs(UnInt)+cInt,abs(UnExt)+cExt);
-    return C*(qInt-qExt)/2.;
+    double C=std::max(abs(UnInt-uG)+cInt,abs(UnExt-uG)+cExt);
+    return (C*(qInt-qExt)-uG*(qInt+qExt))/2.;
 }
 void physicalElement::mkRot(int iS)
 {
