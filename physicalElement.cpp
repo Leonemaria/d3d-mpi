@@ -390,6 +390,9 @@ void physicalElement::step_I(int m, std::string nameCase, physicalElement e[], b
             {
                 switch (kind)
                 {
+                    case 0: //
+                        flxS[iS].set(i,0,JS[iS]*getQAS(iS,i));
+                    break;
                     case 11: // Weak-Riemann farfield condition, neglecting viscous effects (Mengaldo et al. 2014, p.7) 
                         flxS[iS].set(i,0,JS[iS]*getQAS(iS,i));
                     break;
@@ -414,7 +417,7 @@ void physicalElement::step_I(int m, std::string nameCase, physicalElement e[], b
                 int eJ=join.get(iS,1); // index of the element connected to iS-th side
                 switch ((*glb).sch[3])
                 {
-                    case 0: // LDG-OS (Atkins 2009, p.4; Cockburn&Shu 1998)
+                    case 0: // LDG
                         if (eJ>mySelf)
                         {
                             int iSExt=join.get(iS,2), iExt;
@@ -432,7 +435,7 @@ void physicalElement::step_I(int m, std::string nameCase, physicalElement e[], b
                             }
                         }
                     break;
-                    case 1: // BR1 (Bassi&Rebay 1997)
+                    case 1: // BR1
                         int iSExt=join.get(iS,2), iExt;
                         for (int i=0; i<Npq2; i++)
                         {
@@ -447,8 +450,8 @@ void physicalElement::step_I(int m, std::string nameCase, physicalElement e[], b
                 int jPr=join.get(iS,1);
                 switch ((*glb).sch[3])
                 {
-                    case 0: // LDG-OS
-                        if (jPr>myRank)
+                    case 0: // LDG
+                        if (join.get(iS,0)>myRank)
                         {
                             int jFc=join.get(iS,2), iExt;
                             for (int i=0; i<Npq2; i++)
@@ -578,14 +581,14 @@ void physicalElement::step_Ib(int m, physicalElement e[], bool dmpR, int myRank,
                                 flxS[iS].set(i,0,flxS[iS].row(i)+LaxFriedrichs(iS,qS[iS].row(i),e[eJ].getQS(iSExt,iExt))); // numerical flux times face Jacobian
                             }
                         break;
-                        case 1: // HLL (Toro 1997)
+                        case 1: // HLL
                             for (int i=0; i<Npq2; i++)
                             {
                                 iExt=(*cE).extIndex(i,join.get(iS,3)); // index of the point on the connected element side
                                 flxS[iS].set(i,0,flxS[iS].row(i)+HLL(iS,qS[iS].row(i),e[eJ].getQS(iSExt,iExt))); //  numerical flux times face Jacobian
                             }
                         break;
-                        case 2: // HLLC (Toro 1997)
+                        case 2: // HLLC
                             for (int i=0; i<Npq2; i++)
                             {
                                 iExt=(*cE).extIndex(i,join.get(iS,3)); // index of the point on the connected element side
@@ -629,21 +632,21 @@ void physicalElement::step_II(int m, physicalElement e[], bool dmpR, int myRank,
                 }
                 switch((*glb).sch[2]) // switch over the kind of numerical convective flux
                 {
-                    case 0: // Lax-Friedrichs+LDG-OS/BR1
+                    case 0: // Lax-Friedrichs+LDG/BR1
                         for (int i=0; i<Npq2; i++)
                         {
                             iExt=(*cE).extIndex(i,join.get(iS,3)); // index of the point on the connected element side
                             flxS[iS].set(i,0,flxS[iS].row(i)+LaxFriedrichs(iS,qS[iS].row(i),qRcv[jPr].row(jFc*Npq2+iExt))); // numerical flux times face Jacobian
                         }
                     break;
-                    case 1: // HLL+LDG-OS/BR1
+                    case 1: // HLL
                         for (int i=0; i<Npq2; i++)
                         {
                             iExt=(*cE).extIndex(i,join.get(iS,3)); // index of the point on the connected element side
                             flxS[iS].set(i,0,flxS[iS].row(i)+HLL(iS,qS[iS].row(i),qRcv[jPr].row(jFc*Npq2+iExt))); //  numerical flux times face Jacobian
                         }
                     break;
-                    case 2: // HLLC+LDG-OS/BR1
+                    case 2: // HLLC
                         for (int i=0; i<Npq2; i++)
                         {
                             iExt=(*cE).extIndex(i,join.get(iS,3)); // index of the point on the connected element side
@@ -895,10 +898,13 @@ void physicalElement::boundaryFluxes(matrix* dx, matrix* dy, matrix* dz, int iS,
                     pStress.set(i,0,-(qInt.get(0)*T-1.)*n[iS].to_row()); // computes the pressure stress over the iS-th face in the i-th point
                 }
             }
-            if (fo)
+            #pragma omp critical
             {
-                (*forces).add(iFo,0,integralSM(iS,vStress)); // adds the viscous contribution to the force
-                (*forces).add(iFo,3,integralSM(iS,pStress)/(*glb).phy[6]); // adds the pressure contribution to the force
+                if (fo)
+                {
+                    (*forces).add(iFo,0,integralSM(iS,vStress)); // adds the viscous contribution to the force
+                    (*forces).add(iFo,3,integralSM(iS,pStress)/(*glb).phy[6]); // adds the pressure contribution to the force
+                }
             }
         }
         break;
@@ -943,9 +949,8 @@ void physicalElement::boundaryFluxes(matrix* dx, matrix* dy, matrix* dz, int iS,
                 rho=qS[iS].get(i,0); T=pressure(qS[iS].row(i),glb)/rho;
                 Sr=strainRate((*dx).row(i),(*dy).row(i),(*dz).row(i));
                 mu=Sutherland(T,glb); k=mu/(*glb).phy[3];
-                gradT.set((*dx).get(i,3),(*dy).get(i,3),(*dz).get(i,3));
                 tau=mu*Sr.noTrace();
-                heat=-k*(*glb).phy[7]*gradT;
+                heat.zero();
                 viscousFlux(bF,qS[iS].get(i,1)/rho,qS[iS].get(i,2)/rho,qS[iS].get(i,3)/rho,tau,heat);
                 flxS[iS].add(i,0,bF[0]*n[iS][0]+bF[1]*n[iS][1]+bF[2]*n[iS][2]);
                 if (fo)

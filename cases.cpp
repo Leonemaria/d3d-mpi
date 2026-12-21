@@ -139,7 +139,7 @@ matrix varHist(std::string caseName, computationalElement* cE, double d, double 
             var.set(i,0,0.5*(*q).get(i,0)*(sq((*qA).get(i,0))+sq((*qA).get(i,1))+sq((*qA).get(i,2)))-tau.trace()/2.); // kinetic energy
             var.set(i,1,tau.doubleContr(Sr)); // energy dissipation rate
             var.set(i,2,4.*mu*sq(div)/3.); // energy dissipation rate
-            var.set(i,3,pressure(q,g)*div); // energy dissipation rate
+            var.set(i,3,pressure((*q).row(i),g)*div); // energy dissipation rate
         }
     }
     if (caseName=="adiabaticPoiseuille")

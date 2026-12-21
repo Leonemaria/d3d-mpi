@@ -24,8 +24,8 @@ class computationalElement
         vector3D getRq(int i); // return the computational coordinates vector [r,s] of the i-th quadrature point in the volume
         vector3D getRqS(int iS, int i); // return the computational coordinates vector [r,s] of the i-th quadrature point of the k-th face
         vector3D getRqN(int i); // return the computational coordinates vector [r,s] of the i-th nodal (for graphics) point of the cell
-        matrix getPHI();
-        matrix getPHIS(int iS);
+        const matrix& getPHI() const;
+        const matrix& getPHIS(int iS) const;
         matrix getPHIN();
         matrix getE();
         matrix wQuad(int d);

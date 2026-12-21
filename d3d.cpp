@@ -198,19 +198,22 @@ int main(int argc, char* argv[])
     now(0,0,&glb);
     initialConditions(caseName,nCells,e,&glb,BC,myRank);
     matrix H;
-// start time marching simulation       
-    std::ofstream outputFileRes, outputFileHist, outputFileForce;
-    if (glb.ctr[0]==0)
-    {
-        outputFileRes.open("./"+caseName+"/output/residual.dat",std::ios::out);
-        outputFileHist.open("./"+caseName+"/output/history.dat",std::ios::out);
+// start time marching simulation
+    std::ofstream outputFileRes, outputFileHist;
+    if (myRank==0)
+    {       
+        if (glb.ctr[0]==0)
+        {
+            outputFileRes.open("./"+caseName+"/output/residual.dat",std::ios::out);
+            outputFileHist.open("./"+caseName+"/output/history.dat",std::ios::out);
+        }
+        else
+        {
+            outputFileRes.open("./"+caseName+"/output/residual.dat",std::ios::app);
+            outputFileHist.open("./"+caseName+"/output/history.dat",std::ios::app);
+        }
+        outputFileHist << std::setprecision(12);
     }
-    else
-    {
-        outputFileRes.open("./"+caseName+"/output/residual.dat",std::ios::app);
-        outputFileHist.open("./"+caseName+"/output/history.dat",std::ios::app);
-    }
-    outputFileHist << std::setprecision(12);
     double t_start; if (myRank==0) {t_start=omp_get_wtime();}
     bool dmpR, dmpH=false;
     if (glb.ctr[0]==0) {printOut(caseName,e,nCells,0,&glb,myRank);}
@@ -281,7 +284,7 @@ int main(int argc, char* argv[])
             if (myRank==0)
             {
                 totResidual=totResidual/totVolume;
-                outputFileRes << i << " " << totResidual << " " << maxCFL << std::endl;
+                outputFileRes << i << " " << totResidual << " " << maxMaxCFL << std::endl;
                 std::cout << "It.=" << i << "  Res.=" << totResidual << "  CFL=" << maxMaxCFL << std::endl;
             }
             dmpR=false;
@@ -322,15 +325,3 @@ int main(int argc, char* argv[])
     MPI_Finalize();
     return 0;
 }
-// REFERENCES
-//    H.L. Atkins (2009) Super-convergence of Discontinuous Galerkin Method Applied to the Navier-Stokes Equations" AIAAA 2009-3787
-//    F. Bassi & S. Rebay (1997) "A High-Order Accurate Discontinuous Finite Element Method for the Numerical Solution of the Compressible Navier–Stokes
-//    B. Cockburn & C.W. Shu (1998) "The Local Discontinuous Galerkin Method for Time-Dependent Convection-Diffusion Systems", SIAM Journal on Numerical Analysis.
-//    S. Gottlieb, D. Ketcheson, C.W. Shu (2011) "Strong Stability Preserving Runge-Kutta and Multistep Time Discretizations", World Scientific.
-//    J.S. Hesthaven & T. Warburton (2008) "Nodal Discontinuous Galerkin Methods - Algorithms, Analysis, and Applications", Springer.
-//    L. Liu a & S. Song (2025) "High-order Runge–Kutta type large time-stepping schemes for the compressible Euler equations", Applied Mathematics Letters 164.
-//    G. Mengaldo,D. De Grazia, J. Peiro,  A. Farrington, F. Witherden, P.E. Vincent, S.J. Sherwin (2014) "A Guide to the Implementation of Boundary Conditions
-//        in Compact High-Order Methods for Compressible Aerodynamics", AIAA 2014-2923.
-//        Equations", Journal of Computational Physiscs 131.
-//    E.F. Toro (1997) "Riemann Solvers and Numerical Methods for Fluid Dynamics", Springer.
-//
