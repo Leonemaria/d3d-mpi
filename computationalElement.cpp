@@ -112,7 +112,8 @@ computationalElement::computationalElement(global* g)
     {
         rqN[k]=vr[k];
     }
-    switch(N)
+    int nVis=std::min(N,3);
+    switch(nVis)
     {
         case(2):
             rqN[4]=(rqN[0]+rqN[1])/2.;

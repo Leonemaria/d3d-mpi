@@ -219,7 +219,7 @@ void makeVtu(std::string caseName, computationalElement* cc, physicalElement e[]
     int p=0;
     for (int iC=0; iC<nCells; iC++)
     {    
-        switch((*g).sch[0])
+        switch(std::min((*g).sch[0],3))
         {
             case 1:
                 fileVisual << "        " << p << " " << p+1 << " " << p+2 << " " << p+3 << std::endl;
