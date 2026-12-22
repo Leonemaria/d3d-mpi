@@ -114,15 +114,10 @@ double pressure(double rho, double rhoU, double rhoV, double rhoW, double E, glo
     double gaM2=(*g).phy[4]*sq((*g).phy[0]);
     return ((*g).phy[4]-1.)*(E-0.5*gaM2*(sq(rhoU)+sq(rhoV)+sq(rhoW))/rho);
 }
-double pressure(matrix* q, global* g)
+double pressure(double* q, global* g)
 {
     double gaM2=(*g).phy[4]*sq((*g).phy[0]);
-    return ((*g).phy[4]-1.)*((*q).get(4)-0.5*gaM2*(sq((*q).get(1))+sq((*q).get(2))+sq((*q).get(3)))/(*q).get(0));
-}
-double pressure(matrix q, global* g)
-{
-    double gaM2=(*g).phy[4]*sq((*g).phy[0]);
-    return ((*g).phy[4]-1.)*(q.get(4)-0.5*gaM2*(sq(q.get(1))+sq(q.get(2))+sq(q.get(3)))/q.get(0));
+    return ((*g).phy[4]-1.)*(*(q+4)-0.5*gaM2*(sq(*(q+1))+sq(*(q+2))+sq(*(q+3)))/(*q));
 }
 matrix qAuxiliary(matrix q, global* g)
 {
@@ -132,26 +127,21 @@ matrix qAuxiliary(matrix q, global* g)
     qAS.set(3,pressure(rho,rhoU,rhoV,rhoW,q.get(4),g)/rho);
     return qAS;   
 }
-double soundSpeed(matrix* q, global* g)
+double soundSpeed(double* q, global* g)
 {
     double p=pressure(q,g);
-    return std::sqrt(p/(*q).get(0))/(*g).phy[0];
-}
-double soundSpeed(matrix q, global* g)
-{
-    double p=pressure(q,g);
-    return std::sqrt(p/q.get(0))/(*g).phy[0];
+    return std::sqrt(p/(*q))/(*g).phy[0];
 }
 double Sutherland(double T, global* g)
 {
     return std::pow(T,1.5)*(1.+(*g).phy[5])/(T+(*g).phy[5])/(*g).phy[1];  // mu/Re=(t^(1.5))*(1+S)/(T+S)/Re
 }
-symTensor strainRate(matrix dx, matrix dy, matrix dz) // strain rate tensor (defined as in Abba' et al. 2015 !!! thus no 1/2)
+symTensor strainRate(double* dx, double* dy, double* dz) // strain rate tensor (defined as in Abba' et al. 2015 !!! thus no 1/2)
 {
     symTensor Sd;
-    Sd.set(0,0,2.*dx.get(0));
-    Sd.set(1,0,dx.get(1)+dy.get(0)); Sd.set(1,1,2.*dy.get(1));
-    Sd.set(2,0,dx.get(2)+dz.get(0)); Sd.set(2,1,dy.get(2)+dz.get(1)); Sd.set(2,2,2.*dz.get(2));
+    Sd.set(0,0,*dx*2.);
+    Sd.set(1,0,*(dx+1)+*dy); Sd.set(1,1,*(dy+1)*2.);
+    Sd.set(2,0,*(dx+2)+*dz); Sd.set(2,1,*(dy+2)+*(dz+1)); Sd.set(2,2,*(dz+2)*2.);
     return Sd; 
 }
 double vortex(int k, double G, double rc, double r) // tangential velocity/r of a 2D vortex

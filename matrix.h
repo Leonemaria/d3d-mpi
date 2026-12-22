@@ -44,6 +44,7 @@ class matrix
         matrix prod(const matrix& m, int l);
         matrix pw(int n) const;
         matrix row(int i) const;
+        double *rowData(int i);
         void set(int i, int j, double aij);
         void set(int i, double ai);
         void add(int i, int j, double aij);

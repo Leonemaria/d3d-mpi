@@ -26,8 +26,8 @@ class computationalElement
         vector3D getRqN(int i); // return the computational coordinates vector [r,s] of the i-th nodal (for graphics) point of the cell
         const matrix& getPHI() const;
         const matrix& getPHIS(int iS) const;
-        matrix getPHIN();
-        matrix getE();
+        const matrix& getPHIN() const;
+        const matrix& getE() const;
         matrix wQuad(int d);
         void gradSolution(matrix* A_x, matrix* A_y, matrix* A_z, matrix f, matrix fS[], vector3D r_x, vector3D r_y, vector3D r_z, vector3D n[]);
         void RK_V(double dt, int m, matrix* KA, matrix* A, matrix* A_0, matrix f[], matrix* B, vector3D r_x, vector3D r_y, vector3D r_z);

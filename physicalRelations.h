@@ -18,13 +18,11 @@ void now(int i, int m, global* g);
 vector3D dragVelocity(vector3D x, global* g);
 double energy(double rho, double rhoU, double rhoV, double rhoW, double p, global* g);
 double pressure(double rho, double rhoU, double rhoV, double rhoW, double E, global* g);
-double pressure(matrix* q, global* g);
-double pressure(matrix q, global* g);
+double pressure(double* q, global* g);
 matrix qAuxiliary(matrix q, global* g);
-double soundSpeed(matrix* q, global* g);
-double soundSpeed(matrix q, global* g);
+double soundSpeed(double* q, global* g);
 double Sutherland(double T, global* g);
-symTensor strainRate(matrix dx, matrix dy, matrix dz);
+symTensor strainRate(double* dx, double* dy, double* dz);
 double vortex(int k, double G, double rc, double r);
 #endif
 

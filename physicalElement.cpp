@@ -85,7 +85,7 @@ double physicalElement::CFL(double dt)
     double U=0.;
     for (int i=0; i<Npq; i++)
     {
-        U+=std::sqrt(sq(qq.get(i,1))+sq(qq.get(i,2))+sq(qq.get(i,3)))/qq.get(i,0)+soundSpeed(qq.row(i),glb);
+        U+=std::sqrt(sq(qq.get(i,1))+sq(qq.get(i,2))+sq(qq.get(i,3)))/qq.get(i,0)+soundSpeed(qq.rowData(i),glb);
     }
     U=U/Npq;
     return U*dt/h;
@@ -166,9 +166,9 @@ matrix physicalElement::HLL(int iS, matrix qInt, matrix qExt)
 {
     matrix flxHLL(1,5);
     double gaM2=(*glb).phy[6];
-    double pInt=pressure(&qInt,glb), pExt=pressure(&qExt,glb);
-    double cInt=soundSpeed(&qInt,glb), cExt=soundSpeed(&qExt,glb);
-    qExt.set(0,1,qExt.part(0,1,1,3)*rot[iS]); qInt.set(0,1,qInt.part(0,1,1,3)*rot[iS]); // local ref. rotation (Mengaldo et al. 2014, p.28)
+    double pInt=pressure(qInt.data(),glb), pExt=pressure(qExt.data(),glb);
+    double cInt=soundSpeed(qInt.data(),glb), cExt=soundSpeed(qExt.data(),glb);
+    qExt.set(0,1,qExt.part(1,3)*rot[iS]); qInt.set(0,1,qInt.part(1,3)*rot[iS]); // local ref. rotation (Mengaldo et al. 2014, p.28)
     double rhoI=qInt.get(0), rhoUI=qInt.get(1), rhoE=qExt.get(0), rhoUE=qExt.get(1);
     double uI=rhoUI/rhoI, rhoVI=qInt.get(2), rhoWI=qInt.get(3), EI=qInt.get(4);
     double uE=rhoUE/rhoE, rhoVE=qExt.get(2), rhoWE=qExt.get(3), EE=qExt.get(4);
@@ -201,7 +201,7 @@ matrix physicalElement::HLL(int iS, matrix qInt, matrix qExt)
             flxHLL.set(4,C0*uI*(EI+pInt)+C1*uE*(EE+pExt)+C2*(EE-EI));        
         }
     }            
-    flxHLL.set(0,1,flxHLL.part(0,1,1,3)*invRot[iS]); // inverse rotation (Mengaldo et al. 2014, p.28)
+    flxHLL.set(0,1,flxHLL.part(1,3)*invRot[iS]); // inverse rotation (Mengaldo et al. 2014, p.28)
     return flxHLL; // returns convective normal fluxes
 }
 matrix physicalElement::HLLC(int iS, matrix qInt, matrix qExt)
@@ -209,9 +209,9 @@ matrix physicalElement::HLLC(int iS, matrix qInt, matrix qExt)
 {
     matrix flxHLLC(1,5);
     double gaM2=(*glb).phy[6];
-    double pInt=pressure(&qInt,glb), pExt=pressure(&qExt,glb);
-    double cInt=soundSpeed(&qInt,glb), cExt=soundSpeed(&qExt,glb);
-    qExt.set(0,1,qExt.part(0,1,1,3)*rot[iS]); qInt.set(0,1,qInt.part(0,1,1,3)*rot[iS]);  // local ref. rotation (Mengaldo et al. 2014, p.28)
+    double pInt=pressure(qInt.data(),glb), pExt=pressure(qExt.data(),glb);
+    double cInt=soundSpeed(qInt.data(),glb), cExt=soundSpeed(qExt.data(),glb);
+    qExt.set(0,1,qExt.part(1,3)*rot[iS]); qInt.set(0,1,qInt.part(1,3)*rot[iS]);  // local ref. rotation (Mengaldo et al. 2014, p.28)
     double rhoI=qInt.get(0), rhoUI=qInt.get(1), rhoE=qExt.get(0), rhoUE=qExt.get(1);
     double uI=rhoUI/rhoI, rhoVI=qInt.get(2), rhoWI=qInt.get(3), EI=qInt.get(4);
     double uE=rhoUE/rhoE, rhoVE=qExt.get(2), rhoWE=qExt.get(3), EE=qExt.get(4);
@@ -258,7 +258,7 @@ matrix physicalElement::HLLC(int iS, matrix qInt, matrix qExt)
             }       
         }
     }            
-    flxHLLC.set(0,1,flxHLLC.part(0,1,1,3)*invRot[iS]);  // inverse rotation (Mengaldo et al. 2014, p.28)
+    flxHLLC.set(0,1,flxHLLC.part(1,3)*invRot[iS]);  // inverse rotation (Mengaldo et al. 2014, p.28)
     return flxHLLC; // returns convective normal fluxes
 }
 double physicalElement::integralV(matrix m) // volume integral over the element
@@ -293,14 +293,16 @@ double physicalElement::Jacobian()
 {
     return J;
 }
-matrix physicalElement::LaxFriedrichs(int iS, matrix qInt, matrix qExt)
+matrix physicalElement::LaxFriedrichs(int iS, double* qInt, double* qExt)
 // Penalization term in Lax-Friedrichs numerical flux
 {
-    double UnInt=(qInt.get(1)*n[iS][0]+qInt.get(2)*n[iS][1]+qInt.get(3)*n[iS][2])/qInt.get(0);
-    double UnExt=(qExt.get(1)*n[iS][0]+qExt.get(2)*n[iS][1]+qExt.get(3)*n[iS][2])/qExt.get(0);
-    double cInt=soundSpeed(&qInt,glb),cExt=soundSpeed(&qExt,glb);
-    double C=std::max(abs(UnInt)+cInt,abs(UnExt)+cExt);
-    return C*(qInt-qExt)/2.;
+    matrix jump(nEq);
+    double UnInt=(*(qInt+1)*n[iS][0]+*(qInt+2)*n[iS][1]+*(qInt+3)*n[iS][2])/(*qInt);
+    double UnExt=(*(qExt+1)*n[iS][0]+*(qExt+2)*n[iS][1]+*(qExt+3)*n[iS][2])/(*qExt);
+    double cInt=soundSpeed(qInt,glb),cExt=soundSpeed(qExt,glb);
+    double C=std::max(abs(UnInt)+cInt,abs(UnExt)+cExt)/2.;
+    for (int i=0; i<nEq; i++) {jump.set(i,*(qInt+i)-*(qExt+i));}
+    return C*jump;
 }
 void physicalElement::mkRot(int iS)
 {
@@ -405,7 +407,7 @@ void physicalElement::step_I(int m, std::string nameCase, physicalElement e[], b
                     case 22: // weak-Riemann no-slip adiabatic condition (Mengaldo et al. 2014, p.20)
                              // for this case the temperature is not set to a specific value (so it is kept as the internal value)
                         for (int eq=0; eq<nAux-1; eq++) {flxS[iS].set(i,eq,JS[iS]*BC[join.get(iS,3)].getQ(eq+nEq+1));}
-                        flxS[iS].set(i,3,JS[iS]*pressure(qS[iS].row(i),glb)/qS[iS].get(i,0));
+                        flxS[iS].set(i,3,JS[iS]*pressure(qS[iS].rowData(i),glb)/qS[iS].get(i,0));
                     break;
                 }
             }
@@ -417,7 +419,7 @@ void physicalElement::step_I(int m, std::string nameCase, physicalElement e[], b
                 int eJ=join.get(iS,1); // index of the element connected to iS-th side
                 switch ((*glb).sch[3])
                 {
-                    case 0: // LDG
+                    case 0: // LDG-OS (Atkins 2009, p.4; Cockburn&Shu 1998)
                         if (eJ>mySelf)
                         {
                             int iSExt=join.get(iS,2), iExt;
@@ -435,7 +437,7 @@ void physicalElement::step_I(int m, std::string nameCase, physicalElement e[], b
                             }
                         }
                     break;
-                    case 1: // BR1
+                    case 1: // BR1 (Bassi&Rebay 1997)
                         int iSExt=join.get(iS,2), iExt;
                         for (int i=0; i<Npq2; i++)
                         {
@@ -450,7 +452,7 @@ void physicalElement::step_I(int m, std::string nameCase, physicalElement e[], b
                 int jPr=join.get(iS,1);
                 switch ((*glb).sch[3])
                 {
-                    case 0: // LDG
+                    case 0: // LDG-OS
                         if (join.get(iS,0)>myRank)
                         {
                             int jFc=join.get(iS,2), iExt;
@@ -517,7 +519,7 @@ void physicalElement::step_I(int m, std::string nameCase, physicalElement e[], b
         {
             switch((*glb).sch[3]) // switch over the kind of viscous numerical flux
             {
-                case 0: // alternate flux LDG
+                case 0: // LDG-OS
                     if ((join.get(iS,0)>myRank)||((join.get(iS,0)==myRank)&&(join.get(iS,1)>mySelf)))
                     {
                         viscFluxes(&q_xS[iS],&q_yS[iS],&q_zS[iS],iS); // viscous/sgs flux on side quadrature points
@@ -561,6 +563,7 @@ void physicalElement::step_Ib(int m, physicalElement e[], bool dmpR, int myRank,
     {
         if (!BS[iS])
         {
+            matrix qExt;
             if (join.get(iS,0)==myRank)
             {
                 int eJ=join.get(iS,1); // index of the element connected to iS-th side
@@ -578,17 +581,18 @@ void physicalElement::step_Ib(int m, physicalElement e[], bool dmpR, int myRank,
                             for (int i=0; i<Npq2; i++)
                             {
                                 iExt=(*cE).extIndex(i,join.get(iS,3)); // index of the point on the connected element side
-                                flxS[iS].set(i,0,flxS[iS].row(i)+LaxFriedrichs(iS,qS[iS].row(i),e[eJ].getQS(iSExt,iExt))); // numerical flux times face Jacobian
+                                qExt=e[eJ].getQS(iSExt,iExt);
+                                flxS[iS].set(i,0,flxS[iS].row(i)+LaxFriedrichs(iS,qS[iS].rowData(i),qExt.data())); // numerical flux times face Jacobian
                             }
                         break;
-                        case 1: // HLL
+                        case 1: // HLL (Toro 1997)
                             for (int i=0; i<Npq2; i++)
                             {
                                 iExt=(*cE).extIndex(i,join.get(iS,3)); // index of the point on the connected element side
                                 flxS[iS].set(i,0,flxS[iS].row(i)+HLL(iS,qS[iS].row(i),e[eJ].getQS(iSExt,iExt))); //  numerical flux times face Jacobian
                             }
                         break;
-                        case 2: // HLLC
+                        case 2: // HLLC (Toro 1997)
                             for (int i=0; i<Npq2; i++)
                             {
                                 iExt=(*cE).extIndex(i,join.get(iS,3)); // index of the point on the connected element side
@@ -607,6 +611,7 @@ void physicalElement::step_II(int m, physicalElement e[], bool dmpR, int myRank,
     {
         if (!BS[iS])
         {
+            matrix qExt;
             if (join.get(iS,0)==myRank)
             {
                 int eJ=join.get(iS,1); // index of the element connected to iS-th side
@@ -632,21 +637,22 @@ void physicalElement::step_II(int m, physicalElement e[], bool dmpR, int myRank,
                 }
                 switch((*glb).sch[2]) // switch over the kind of numerical convective flux
                 {
-                    case 0: // Lax-Friedrichs+LDG/BR1
+                    case 0: // Lax-Friedrichs+LDG-OS/BR1
                         for (int i=0; i<Npq2; i++)
                         {
                             iExt=(*cE).extIndex(i,join.get(iS,3)); // index of the point on the connected element side
-                            flxS[iS].set(i,0,flxS[iS].row(i)+LaxFriedrichs(iS,qS[iS].row(i),qRcv[jPr].row(jFc*Npq2+iExt))); // numerical flux times face Jacobian
+                            qExt=qRcv[jPr].row(jFc*Npq2+iExt);
+                            flxS[iS].set(i,0,flxS[iS].row(i)+LaxFriedrichs(iS,qS[iS].rowData(i),qExt.data())); // numerical flux times face Jacobian
                         }
                     break;
-                    case 1: // HLL
+                    case 1: // HLL+LDG-OS/BR1
                         for (int i=0; i<Npq2; i++)
                         {
                             iExt=(*cE).extIndex(i,join.get(iS,3)); // index of the point on the connected element side
                             flxS[iS].set(i,0,flxS[iS].row(i)+HLL(iS,qS[iS].row(i),qRcv[jPr].row(jFc*Npq2+iExt))); //  numerical flux times face Jacobian
                         }
                     break;
-                    case 2: // HLLC
+                    case 2: // HLLC+LDG-OS/BR1
                         for (int i=0; i<Npq2; i++)
                         {
                             iExt=(*cE).extIndex(i,join.get(iS,3)); // index of the point on the connected element side
@@ -699,7 +705,7 @@ void physicalElement::viscFluxes(matrix flxq[], matrix* qq, matrix* qA, matrix* 
             matrix vF[3]; vF[0].dim(1,nEq); vF[1].dim(1,nEq); vF[2].dim(1,nEq);
             for (int i=0; i<Npq; i++)
             {
-                Sr=strainRate((*dx).row(i),(*dy).row(i),(*dz).row(i));
+                Sr=strainRate((*dx).rowData(i),(*dy).rowData(i),(*dz).rowData(i));
                 mu=Sutherland((*qA).get(i,3),glb); k=mu/(*glb).phy[3];
                 gradT.set((*dx).get(i,3),(*dy).get(i,3),(*dz).get(i,3));
                 tau=mu*Sr.noTrace();
@@ -716,7 +722,7 @@ void physicalElement::viscFluxes(matrix flxq[], matrix* qq, matrix* qA, matrix* 
             matrix vF[3]; vF[0].dim(1,nEq); vF[1].dim(1,nEq); vF[2].dim(1,nEq);
             for (int i=0; i<Npq; i++)
             {
-                Sr=strainRate((*dx).row(i),(*dy).row(i),(*dz).row(i));
+                Sr=strainRate((*dx).rowData(i),(*dy).rowData(i),(*dz).rowData(i));
                 mu=Sutherland((*qA).get(i,3),glb); k=mu/(*glb).phy[3];
                 gradT.set((*dx).get(i,3),(*dy).get(i,3),(*dz).get(i,3));
                 mut=sq(0.1*d)*Sr.Frobenius()/std::sqrt(2.);
@@ -743,8 +749,8 @@ void physicalElement::viscFluxes(matrix* dx, matrix* dy, matrix* dz, int iS)
             for (int i=0; i<Npq2; i++)
             {
                 rho=qS[iS].get(i,0);
-                Sr=strainRate((*dx).row(i),(*dy).row(i),(*dz).row(i));
-                mu=Sutherland(pressure(qS[iS].row(i),glb)/rho,glb); k=mu/(*glb).phy[3];
+                Sr=strainRate((*dx).rowData(i),(*dy).rowData(i),(*dz).rowData(i));
+                mu=Sutherland(pressure(qS[iS].rowData(i),glb)/rho,glb); k=mu/(*glb).phy[3];
                 gradT.set((*dx).get(i,3),(*dy).get(i,3),(*dz).get(i,3));
                 tau=mu*Sr.noTrace();
                 heat=-k*(*glb).phy[7]*gradT;
@@ -761,8 +767,8 @@ void physicalElement::viscFluxes(matrix* dx, matrix* dy, matrix* dz, int iS)
             for (int i=0; i<Npq2; i++)
             {
                 rho=qS[iS].get(i,0);
-                Sr=strainRate((*dx).row(i),(*dy).row(i),(*dz).row(i));
-                mu=Sutherland(pressure(qS[iS].row(i),glb)/rho,glb); k=mu/(*glb).phy[3];
+                Sr=strainRate((*dx).rowData(i),(*dy).rowData(i),(*dz).rowData(i));
+                mu=Sutherland(pressure(qS[iS].rowData(i),glb)/rho,glb); k=mu/(*glb).phy[3];
                 gradT.set((*dx).get(i,3),(*dy).get(i,3),(*dz).get(i,3));
                 mut=sq(0.1*d)*Sr.Frobenius()/std::sqrt(2.);
                 tau=(mu+mut)*Sr.noTrace();
@@ -799,8 +805,8 @@ void physicalElement::boundaryFluxes(matrix* dx, matrix* dy, matrix* dz, int iS,
                 convFlux(bF,qS[iS].get(i,0),qS[iS].get(i,1),qS[iS].get(i,2),qS[iS].get(i,3),qS[iS].get(i,4));
                 flxS[iS].set(i,0,bF[0]*n[iS][0]+bF[1]*n[iS][1]+bF[2]*n[iS][2]);
                 rho=qS[iS].get(i,0);
-                Sr=strainRate((*dx).row(i),(*dy).row(i),(*dz).row(i));
-                mu=Sutherland(pressure(qS[iS].row(i),glb)/rho,glb); k=mu/(*glb).phy[3];
+                Sr=strainRate((*dx).rowData(i),(*dy).rowData(i),(*dz).rowData(i));
+                mu=Sutherland(pressure(qS[iS].rowData(i),glb)/rho,glb); k=mu/(*glb).phy[3];
                 gradT.set((*dx).get(i,3),(*dy).get(i,3),(*dz).get(i,3));
                 tau=mu*Sr.noTrace();
                 heat=-k*(*glb).phy[7]*gradT;
@@ -870,7 +876,7 @@ void physicalElement::boundaryFluxes(matrix* dx, matrix* dy, matrix* dz, int iS,
                         flxInt=bF[0]*n[iS][0]+bF[1]*n[iS][1]+bF[2]*n[iS][2];
                         convFlux(bF,qExt.get(0),qExt.get(1),qExt.get(2),qExt.get(3),qExt.get(4));
                         flxExt=bF[0]*n[iS][0]+bF[1]*n[iS][1]+bF[2]*n[iS][2];
-                        flxS[iS].set(i,0,0.5*(flxInt+flxExt)+LaxFriedrichs(iS,qInt,qExt));                       
+                        flxS[iS].set(i,0,0.5*(flxInt+flxExt)+LaxFriedrichs(iS,qInt.data(),qExt.data()));                       
                     }
                     break;
                     case 1: // HLL
@@ -884,8 +890,8 @@ void physicalElement::boundaryFluxes(matrix* dx, matrix* dy, matrix* dz, int iS,
                     }
                     break;
                 }
-                rho=qS[iS].get(i,0); T=pressure(qS[iS].row(i),glb)/rho;
-                Sr=strainRate((*dx).row(i),(*dy).row(i),(*dz).row(i));
+                rho=qS[iS].get(i,0); T=pressure(qS[iS].rowData(i),glb)/rho;
+                Sr=strainRate((*dx).rowData(i),(*dy).rowData(i),(*dz).rowData(i));
                 mu=Sutherland(T,glb); k=mu/(*glb).phy[3];
                 gradT.set((*dx).get(i,3),(*dy).get(i,3),(*dz).get(i,3));
                 tau=mu*Sr.noTrace();
@@ -932,7 +938,7 @@ void physicalElement::boundaryFluxes(matrix* dx, matrix* dy, matrix* dz, int iS,
                         flxInt=bF[0]*n[iS][0]+bF[1]*n[iS][1]+bF[2]*n[iS][2];
                         convFlux(bF,qExt.get(0),qExt.get(1),qExt.get(2),qExt.get(3),qExt.get(4));
                         flxExt=bF[0]*n[iS][0]+bF[1]*n[iS][1]+bF[2]*n[iS][2];
-                        flxS[iS].set(i,0,0.5*(flxInt+flxExt)+LaxFriedrichs(iS,qInt,qExt));                       
+                        flxS[iS].set(i,0,0.5*(flxInt+flxExt)+LaxFriedrichs(iS,qInt.data(),qExt.data()));                       
                     }
                     break;
                     case 1: // HLL
@@ -946,8 +952,8 @@ void physicalElement::boundaryFluxes(matrix* dx, matrix* dy, matrix* dz, int iS,
                     }
                     break;
                 }
-                rho=qS[iS].get(i,0); T=pressure(qS[iS].row(i),glb)/rho;
-                Sr=strainRate((*dx).row(i),(*dy).row(i),(*dz).row(i));
+                rho=qS[iS].get(i,0); T=pressure(qS[iS].rowData(i),glb)/rho;
+                Sr=strainRate((*dx).rowData(i),(*dy).rowData(i),(*dz).rowData(i));
                 mu=Sutherland(T,glb); k=mu/(*glb).phy[3];
                 tau=mu*Sr.noTrace();
                 heat.zero();

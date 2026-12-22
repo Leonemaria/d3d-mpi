@@ -108,16 +108,22 @@ double* matrix::data()
 }
 void matrix::dim(int n, int m)
 {
-    if (size()>0) {delete[] a; a=nullptr;}
-    nr=n; nc=m;
-    a=new double[nc*nr];
+    if ((n!=nr)||(m!=nc))
+    {
+        if (size()>0) {delete[] a; a=nullptr;}
+        nr=n; nc=m;
+        a=new double[nc*nr];
+    }
     zero();
 }
 void matrix::dim(int n)
 {
-    if (size()>0) {delete[] a; a=nullptr;}
+    if (n!=size())
+    {
+        if (size()>0) {delete[] a; a=nullptr;}
+        a=new double[n];
+    }
     nr=n; nc=1;
-    a=new double[nr];
     zero();
 }
 double matrix::get(int i,int j) const
@@ -320,6 +326,10 @@ matrix matrix::row(int i) const
         r.set(0,j,a[nc*i+j]);
     }
     return r;
+}
+double* matrix::rowData(int i)
+{
+    return &a[nc*i];
 }
 void matrix::set(int i, int j, double aij)
 {
