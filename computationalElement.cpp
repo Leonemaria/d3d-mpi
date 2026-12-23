@@ -11,8 +11,6 @@ computationalElement::computationalElement(global* g)
     // the computational tetrahedral element (according to Hesthaven&Waburton 2008, p.409)
     if (((*g).sch[4]>0)||((*g).sch[5]>0)) {src=1;}
     N=(*g).sch[0]; Nm=nModes(N); // polynomial order and number of nodal points
-    int NF=N/2; NF=N;
-    int NmF=nModes(NF);
     vector3D vr[4]; // vertices of right-angled tetrahedron
     vr[0].set(-1, -1, -1);
     vr[1].set(1, -1,-1);

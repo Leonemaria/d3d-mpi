@@ -12,41 +12,28 @@ double dJacobi(int n, int A, int B, double x)
 }
 matrix gaussPointsAndWeights2D(int p)
 {
-// Data from the repository: https://github.com/OptimalDesignLab/SummationByParts.jl/tree/master/pi_quadrature_data (ref. Worku et al. 2026)
-// reduced to barycentric coordinates
+// Assembled data from the repository: https://github.com/OptimalDesignLab/SummationByParts.jl/tree/master/pi_quadrature_data (ref. Worku et al. 2026)
     matrix m;
-    switch(p)
+    int q,o=0;
+    double x, y, w;
+    std::string s="./quadrature2D.dat"; std::ifstream fdat(s); chk(fdat,s);
+    skipLine(fdat,3);
+    while(o<p)
     {
-        case 2:
-            m.dim(3,4);
-            m.set(0,0,0.666666666666667); m.set(0,1,0.166666666666667); m.set(0,2,0.166666666666667); m.set(0,3,0.3333333333333333);
-            m.set(1,0,0.166666666666667); m.set(1,1,0.666666666666667); m.set(1,2,0.166666666666667); m.set(1,3,0.3333333333333333);
-            m.set(2,0,0.166666666666667); m.set(2,1,0.166666666666667); m.set(2,2,0.666666666666667); m.set(2,3,0.3333333333333333);
-        break;
-        case 4:
-            m.dim(6,4);
-            m.set(0,0,0.816847572980459); m.set(0,1,0.091576213509771); m.set(0,2,0.091576213509771); m.set(0,3,0.109951743655322);
-            m.set(1,0,0.091576213509771); m.set(1,1,0.816847572980459); m.set(1,2,0.091576213509771); m.set(1,3,0.109951743655322);
-            m.set(2,0,0.091576213509771); m.set(2,1,0.091576213509771); m.set(2,2,0.816847572980459); m.set(2,3,0.109951743655322);
-            m.set(3,0,0.108103018168070); m.set(3,1,0.445948490915965); m.set(3,2,0.445948490915965); m.set(3,3,0.223381589678011);
-            m.set(4,0,0.445948490915965); m.set(4,1,0.108103018168070); m.set(4,2,0.445948490915965); m.set(4,3,0.223381589678011);
-            m.set(5,0,0.445948490915965); m.set(5,1,0.445948490915965); m.set(5,2,0.108103018168070); m.set(5,3,0.223381589678011);
-        break;
-        case 6:
-            m.dim(12,4);
-            m.set(0,0,0.873821971016995); m.set(0,1,0.063089014491502); m.set(0,2,0.063089014491502); m.set(0,3,0.0508449063702068);
-            m.set(1,0,0.063089014491502); m.set(1,1,0.873821971016995); m.set(1,2,0.063089014491502); m.set(1,3,0.0508449063702068);
-            m.set(2,0,0.063089014491502); m.set(2,1,0.063089014491502); m.set(2,2,0.873821971016995); m.set(2,3,0.0508449063702068);
-            m.set(3,0,0.501426509658179); m.set(3,1,0.249286745170911); m.set(3,2,0.249286745170911); m.set(3,3,0.1167862757263790);
-            m.set(4,0,0.249286745170911); m.set(4,1,0.501426509658179); m.set(4,2,0.249286745170911); m.set(4,3,0.1167862757263790);
-            m.set(5,0,0.249286745170911); m.set(5,1,0.249286745170911); m.set(5,2,0.501426509658179); m.set(5,3,0.1167862757263790);
-            m.set(6,0,0.310352451033784); m.set(6,1,0.636502499121399); m.set(6,2,0.053145049844817); m.set(6,3,0.0828510756183736);
-            m.set(7,0,0.310352451033784); m.set(7,1,0.053145049844817); m.set(7,2,0.636502499121399); m.set(7,3,0.0828510756183736);
-            m.set(8,0,0.053145049844817); m.set(8,1,0.310352451033784); m.set(8,2,0.636502499121399); m.set(8,3,0.0828510756183736);
-            m.set(9,0,0.636502499121399); m.set(9,1,0.310352451033784); m.set(9,2,0.053145049844817); m.set(9,3,0.0828510756183736);
-            m.set(10,0,0.636502499121399); m.set(10,1,0.053145049844817); m.set(10,2,0.310352451033784); m.set(10,3,0.0828510756183736);
-            m.set(11,0,0.053145049844817); m.set(11,1,0.636502499121399); m.set(11,2,0.310352451033784); m.set(11,3,0.0828510756183736);
-        break;   
+        fdat >> o >> q; skipLine(fdat, 1);
+        if (o==p)
+        {
+            m.dim(q,4);
+            for (int i=0; i<q; i++)
+            {
+                fdat >> x >> y >> w;
+                m.set(i,0,(y+1)/2.); m.set(i,1,-(x+y)/2.); m.set(i,2,(x+1)/2.); m.set(i,3,w/2.);
+            }
+        }
+        else
+        {
+            skipLine(fdat, q);
+        }
     }
     return m;
 }
@@ -55,9 +42,9 @@ matrix gaussPointsAndWeights3D(int p)
 // Assembled data from the repository: https://github.com/OptimalDesignLab/SummationByParts.jl/tree/master/pi_quadrature_data (ref. Worku et al. 2026)
     matrix m;
     int q,o=0;
-    double x,y,z,w;
-    std::string s="./quadrature.dat"; std::ifstream fdat(s); chk(fdat,s);
-    skipLine(fdat,2);
+    double x, y, z, w;
+    std::string s="./quadrature3D.dat"; std::ifstream fdat(s); chk(fdat,s);
+    skipLine(fdat,3);
     while(o<p)
     {
         fdat >> o >> q; skipLine(fdat, 1);

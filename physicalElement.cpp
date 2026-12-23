@@ -11,7 +11,6 @@ void physicalElement::init(int my, computationalElement *c, vector3D x[], int iV
     glb=g;
     N=(*glb).sch[0];
     mySelf=my; Nm=nModes(N); //N is the polynomial order. Nm is the number of modes
-    int NF=N/2; NmF=nModes(NF);
     cE=c; // cE is the computational element pointer
     Npq=((*cE).getPHI()).nR(); //Npq is the number of quadrature points for volume integral
     Npq2=((*cE).getPHIS(0)).nR(); //Npq2 is the number of quadrature points for side (face) integral
